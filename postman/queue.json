@@ -1,0 +1,1744 @@
+{
+  "info": {
+    "name": "staff_test_complete",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Очищення бази даних",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при очищенні БД\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Тіло відповіді містить повідомлення про успішне очищення\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include(\"All tables cleared successfully\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/test/clear-all-tables",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "test", "clear-all-tables" ]
+        }
+      }
+    },
+    {
+      "name": "2. Реєстрація адміністратора",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при реєстрації адміна\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про успішну реєстрацію\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('Admin registered successfully');",
+              "});",
+              "",
+              "pm.variables.set(\"admin_email\", \"admin@example.com\");",
+              "pm.variables.set(\"admin_username\", \"admin\");",
+              "pm.variables.set(\"admin_password\", \"admin123\");"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "admin@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "admin123",
+              "type": "text"
+            },
+            {
+              "key": "admin_code",
+              "value": "111",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/admin/register",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "admin", "register" ]
+        }
+      }
+    },
+    {
+      "name": "3. Логін адміністратора",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при логіні адміна\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано токен адміна\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.access_token).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.variables.set(\"admin_token\", pm.response.json().access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "admin123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/token",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "4. Додавання лікарні (адмін)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при додаванні лікарні\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано ID лікарні\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.hospital_id).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.variables.set(\"hospital_id\", pm.response.json().hospital_id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестова лікарня\",\n    \"address\": \"вул. Тестова, 1\",\n    \"metadata\": {\n        \"phone\": \"+380441234567\",\n        \"email\": \"hospital@test.com\"\n    }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/admin/hospitals/add",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "admin", "hospitals", "add" ]
+        }
+      }
+    },
+    {
+      "name": "5. Додавання співробітника (лікаря)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при додаванні співробітника\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано ID співробітника\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.staff_id).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.variables.set(\"staff_id\", pm.response.json().staff_id);",
+              "pm.variables.set(\"staff_username\", \"doctor1\");",
+              "pm.variables.set(\"staff_email\", \"doctor1@hospital.com\");",
+              "pm.variables.set(\"staff_password\", \"doctor123\");"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"username\": \"doctor1\",\n    \"email\": \"doctor1@hospital.com\",\n    \"password\": \"doctor123\",\n    \"position\": \"Терапевт\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/admin/staff/add",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "admin", "staff", "add" ]
+        }
+      }
+    },
+    {
+      "name": "6. Логін співробітника (Успішний)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при логіні співробітника\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано токен співробітника\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.access_token).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.variables.set(\"staff_token\", pm.response.json().access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "doctor1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "doctor123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/token",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "6.1. Логін співробітника з невірним паролем (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 401 при невірному паролі\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про невірний логін або пароль\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('Incorrect login or password');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "doctor1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "wrong_password",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/token",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "7. Отримання профілю співробітника",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні профілю\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Дані профілю відповідають співробітнику\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.username).to.equal('doctor1');",
+              "    pm.expect(jsonData.role).to.equal('staff');",
+              "    pm.expect(jsonData.hospital_id).to.equal(pm.variables.get('hospital_id'));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/me",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "me" ]
+        }
+      }
+    },
+    {
+      "name": "8. Отримання статусу кабінету (співробітник)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні статусу кабінету\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Дані кабінету отримано\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.room_number).to.equal(1);",
+              "    pm.expect(jsonData.is_active).to.not.be.undefined;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/room/status?room_number=1",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "room", "status" ],
+          "query": [
+            {
+              "key": "room_number",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Тест вимкнення кабінету (співробітник)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при вимкненні кабінету\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про успішне оновлення\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('Room status updated successfully');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1,\n    \"is_active\": false,\n    \"reason\": \"Обідня перерва\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/room/status",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "room", "status" ]
+        }
+      }
+    },
+    {
+      "name": "9.1. Оновлення статусу неіснуючого кабінету (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 404 при неіснуючому кабінеті\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про відсутність кабінету\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('Room not found');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 999,\n    \"is_active\": false\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/room/status",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "room", "status" ]
+        }
+      }
+    },
+    {
+      "name": "10. Тест доступу до чужого кабінету (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 403 при доступі до чужого кабінету\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про відсутність доступу\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('You don\\'t have access to this room');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": 999,\n    \"room_number\": 2,\n    \"is_active\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/room/status",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "room", "status" ]
+        }
+      }
+    },
+    {
+      "name": "11. ВІДНОВЛЕННЯ: Ввімкнення кабінету для тестування черги",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при ввімкненні кабінету\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Кабінет готовий до прийому пацієнтів\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('Room status updated successfully');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1,\n    \"is_active\": true,\n    \"reason\": \"\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/room/status",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "room", "status" ]
+        }
+      }
+    },
+    {
+      "name": "12. Реєстрація першого користувача",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при реєстрації користувача\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.variables.set(\"user1_email\", \"user1@example.com\");",
+              "pm.variables.set(\"user1_username\", \"user1\");",
+              "pm.variables.set(\"user1_password\", \"user123\");"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "user1",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "user1@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "user123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/register",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "register" ]
+        }
+      }
+    },
+    {
+      "name": "13. Реєстрація другого користувача",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при реєстрації другого користувача\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.variables.set(\"user2_email\", \"user2@example.com\");",
+              "pm.variables.set(\"user2_username\", \"user2\");",
+              "pm.variables.set(\"user2_password\", \"user123\");"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "user2",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "user2@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "user123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/register",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "register" ]
+        }
+      }
+    },
+    {
+      "name": "14. Логін першого користувача",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при логіні користувача\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано токен користувача\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.access_token).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.variables.set(\"user1_token\", pm.response.json().access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "user1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "user123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/token",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "15. Логін другого користувача",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при логіні другого користувача\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано токен другого користувача\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.access_token).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.variables.set(\"user2_token\", pm.response.json().access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "user2",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "user123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/token",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "16. Додавання першого користувача в чергу",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при додаванні в чергу\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Отримано ID черги\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.queue_id).to.not.be.undefined;",
+              "    pm.expect(jsonData.queue_length).to.equal(1);",
+              "});",
+              "",
+              "pm.variables.set(\"queue_id1\", pm.response.json().queue_id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user1_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/user/queue/add",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "add" ]
+        }
+      }
+    },
+    {
+      "name": "17. Спроба повторного додавання в чергу (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 400 при повторному додаванні\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про вже існуючий запис\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('User already in queue');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user1_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/user/queue/add",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "add" ]
+        }
+      }
+    },
+    {
+      "name": "18. Додавання другого користувача в чергу",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при додаванні другого користувача\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Довжина черги збільшилась\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.queue_length).to.equal(2);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user2_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/user/queue/add",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "add" ]
+        }
+      }
+    },
+    {
+      "name": "19. Отримання позиції першого користувача",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні позиції\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Позиція першого користувача = 1\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.position).to.equal(1);",
+              "    pm.expect(jsonData.queue_length).to.equal(2);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user1_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/user/queue/position?hospital_id={{hospital_id}}&doctor_id={{staff_id}}&room_number=1",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "position" ],
+          "query": [
+            {
+              "key": "hospital_id",
+              "value": "{{hospital_id}}"
+            },
+            {
+              "key": "doctor_id",
+              "value": "{{staff_id}}"
+            },
+            {
+              "key": "room_number",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "20. Отримання позиції другого користувача",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні позиції\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Позиція другого користувача = 2\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.position).to.equal(2);",
+              "    pm.expect(jsonData.queue_length).to.equal(2);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user2_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/user/queue/position?hospital_id={{hospital_id}}&doctor_id={{staff_id}}&room_number=1",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "position" ],
+          "query": [
+            {
+              "key": "hospital_id",
+              "value": "{{hospital_id}}"
+            },
+            {
+              "key": "doctor_id",
+              "value": "{{staff_id}}"
+            },
+            {
+              "key": "room_number",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "21. Отримання повної черги (співробітник)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні черги\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Черга містить 2 користувачів\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.total).to.equal(2);",
+              "    pm.expect(jsonData.queue.length).to.equal(2);",
+              "});",
+              "",
+              "pm.test(\"Перший користувач - user1\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.queue[0].username).to.equal('user1');",
+              "    pm.expect(jsonData.queue[0].position).to.equal(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/queue/all?doctor_id={{staff_id}}&room_number=1",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "queue", "all" ],
+          "query": [
+            {
+              "key": "doctor_id",
+              "value": "{{staff_id}}"
+            },
+            {
+              "key": "room_number",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "22. Завершення прийому першого пацієнта",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при завершенні прийому\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про успішне завершення\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('Appointment completed successfully');",
+              "    pm.expect(jsonData.user_id).to.not.be.undefined;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1,\n    \"patient_id\": 0,\n    \"user_id\": 0,\n    \"visit_notes\": \"Скарги на головний біль\",\n    \"diagnosis\": \"ГРВІ\",\n    \"prescription\": \"Парацетамол 500мг\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/queue/remove_first",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "queue", "remove_first" ]
+        }
+      }
+    },
+    {
+      "name": "23. Отримання оновленої черги (співробітник)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні черги\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Черга тепер містить 1 користувача\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.total).to.equal(1);",
+              "    pm.expect(jsonData.queue.length).to.equal(1);",
+              "});",
+              "",
+              "pm.test(\"Користувач, що залишився - user2\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.queue[0].username).to.equal('user2');",
+              "    pm.expect(jsonData.queue[0].position).to.equal(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/queue/all?doctor_id={{staff_id}}&room_number=1",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "queue", "all" ],
+          "query": [
+            {
+              "key": "doctor_id",
+              "value": "{{staff_id}}"
+            },
+            {
+              "key": "room_number",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "24. Отримання оновленої позиції другого користувача (тепер перший)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні позиції\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Позиція тепер = 1\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.position).to.equal(1);",
+              "    pm.expect(jsonData.queue_length).to.equal(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user2_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/user/queue/position?hospital_id={{hospital_id}}&doctor_id={{staff_id}}&room_number=1",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "position" ],
+          "query": [
+            {
+              "key": "hospital_id",
+              "value": "{{hospital_id}}"
+            },
+            {
+              "key": "doctor_id",
+              "value": "{{staff_id}}"
+            },
+            {
+              "key": "room_number",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "25. Добровільний вихід другого користувача з черги",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при виході з черги\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про успішний вихід\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('Removed from queue successfully');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user2_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/user/queue/remove",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "remove" ]
+        }
+      }
+    },
+    {
+      "name": "26. Спроба виходу неіснуючого користувача (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 404 при спробі виходу\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про відсутність в черзі\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('User not found in queue');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user2_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/user/queue/remove",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "user", "queue", "remove" ]
+        }
+      }
+    },
+    {
+      "name": "27. Отримання історії пацієнта (співробітник)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при отриманні історії\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Історія містить записи\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.medical_history).to.be.an('array');",
+              "    pm.expect(jsonData.medical_history.length).to.be.at.least(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/patients/1/history",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "patients", "1", "history" ]
+        }
+      }
+    },
+    {
+      "name": "27.1. Отримання історії неіснуючого пацієнта (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 404 при неіснуючому пацієнті\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення: Patient not found\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('Patient not found');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/patients/999999/history",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "patients", "999999", "history" ]
+        }
+      }
+    },
+    {
+      "name": "28. Спроба доступу до staff ендпоінту з user токеном (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 401 при доступі з user токеном\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про необхідність staff доступу\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('Staff access required');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user1_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/staff/me",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "me" ]
+        }
+      }
+    },
+    {
+      "name": "29. Спроба завершення прийому з пустої черги (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 404 при спробі завершення з пустої черги\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Повідомлення про пусту чергу\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    // Перевіряємо, що повідомлення містить інформацію про пусту чергу",
+              "    pm.expect(jsonData.detail).to.include('Queue is empty');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1,\n    \"patient_id\": 0,\n    \"user_id\": 0,\n    \"visit_notes\": \"Тест\",\n    \"diagnosis\": \"Тест\",\n    \"prescription\": \"Тест\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/queue/remove_first",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "queue", "remove_first" ]
+        }
+      }
+    },
+    {
+      "name": "29.1. Завершення прийому в неактивному кабінеті (очікувана помилка)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Вимкнення кабінету перед тестом\", function () {",
+              "    pm.expect(pm.response.to.have.status(400));",
+              "});",
+              "pm.test(\"Повідомлення про неактивний кабінет\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include('Room is not active');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 5,\n    \"patient_id\": 0,\n    \"user_id\": 0,\n    \"visit_notes\": \"Test\",\n    \"diagnosis\": \"Test\",\n    \"prescription\": \"Test\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/queue/remove_first",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "staff", "queue", "remove_first" ]
+        }
+      }
+    },
+    {
+      "name": "30. Видалення лікарні (адмін, очищення)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 при видаленні лікарні\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}}\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/admin/hospitals/remove",
+          "protocol": "http",
+          "host": [ "localhost" ],
+          "port": "8000",
+          "path": [ "admin", "hospitals", "remove" ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "staff_token",
+      "value": ""
+    },
+    {
+      "key": "user1_token",
+      "value": ""
+    },
+    {
+      "key": "user2_token",
+      "value": ""
+    },
+    {
+      "key": "hospital_id",
+      "value": ""
+    },
+    {
+      "key": "staff_id",
+      "value": ""
+    },
+    {
+      "key": "queue_id1",
+      "value": ""
+    },
+    {
+      "key": "admin_email",
+      "value": ""
+    },
+    {
+      "key": "admin_username",
+      "value": ""
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "staff_username",
+      "value": ""
+    },
+    {
+      "key": "staff_email",
+      "value": ""
+    },
+    {
+      "key": "staff_password",
+      "value": ""
+    },
+    {
+      "key": "user1_email",
+      "value": ""
+    },
+    {
+      "key": "user1_username",
+      "value": ""
+    },
+    {
+      "key": "user1_password",
+      "value": ""
+    },
+    {
+      "key": "user2_email",
+      "value": ""
+    },
+    {
+      "key": "user2_username",
+      "value": ""
+    },
+    {
+      "key": "user2_password",
+      "value": ""
+    }
+  ]
+}

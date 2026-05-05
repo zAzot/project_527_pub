@@ -1,0 +1,410 @@
+{
+  "info": {
+    "name": "Queue Full E2E Scenario",
+    "description": "Послідовний сценарій: Очищення -> Адмін налаштування -> Користувач в черзі -> Лікар завершує прийом -> Перевірка збереження в БД",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Очищення бази даних",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200 - БД очищена\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().message).to.include(\"successfully\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8000/test/clear-all-tables"
+      }
+    },
+    {
+      "name": "2. Налаштування Адміна та Лікарні",
+      "item": [
+        {
+          "name": "2.1. Реєстрація Адміна",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Адмін зареєстрований\", () => pm.response.to.have.status(200));",
+                  "pm.variables.set(\"admin_user\", \"e2eadmin\");",
+                  "pm.variables.set(\"admin_pass\", \"admin123\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "username", "value": "e2eadmin"},
+                {"key": "email", "value": "admin@e2e.com"},
+                {"key": "password", "value": "admin123"},
+                {"key": "admin_code", "value": "111"}
+              ]
+            },
+            "url": "http://localhost:8000/admin/register"
+          }
+        },
+        {
+          "name": "2.2. Логін Адміна",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Токен отримано\", () => {",
+                  "    const token = pm.response.json().access_token;",
+                  "    pm.expect(token).to.not.be.undefined;",
+                  "    pm.variables.set(\"admin_token\", token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "username", "value": "{{admin_user}}"},
+                {"key": "password", "value": "{{admin_pass}}"}
+              ]
+            },
+            "url": "http://localhost:8000/token"
+          }
+        },
+        {
+          "name": "2.3. Додавання лікарні",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Лікарня створена\", () => {",
+                  "    const id = pm.response.json().hospital_id;",
+                  "    pm.variables.set(\"hospital_id\", id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"E2E Hospital\", \"address\": \"E2E St 1\"}"
+            },
+            "url": "http://localhost:8000/admin/hospitals/add"
+          }
+        },
+        {
+          "name": "2.4. Додавання Лікаря (Staff)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Лікар доданий\", () => {",
+                  "    pm.variables.set(\"staff_id\", pm.response.json().staff_id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hospital_id\": {{hospital_id}}, \"username\": \"dre2e\", \"email\": \"dr@e2e.com\", \"password\": \"doctor123\", \"position\": \"Surgeon\"}"
+            },
+            "url": "http://localhost:8000/admin/staff/add"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Сценарій Користувача (Patient)",
+      "item": [
+        {
+          "name": "3.1. Реєстрація та отримання user_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Користувач зареєстрований\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "username", "value": "patiente2e"},
+                {"key": "email", "value": "patient@e2e.com"},
+                {"key": "password", "value": "patient123"}
+              ]
+            },
+            "url": "http://localhost:8000/register"
+          }
+        },
+        {
+          "name": "3.2. Логін Користувача",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"user_token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "username", "value": "patiente2e"},
+                {"key": "password", "value": "patient123"}
+              ]
+            },
+            "url": "http://localhost:8000/token"
+          }
+        },
+        {
+          "name": "3.3. Отримання профілю (user_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+              "const jsonData = pm.response.json();",
+              "pm.test(\"Профіль містить ID користувача\", function () {",
+              "    const userId = jsonData.id || jsonData.user_id;",
+              "    pm.expect(userId).to.not.be.undefined;",
+              "    pm.expect(userId).to.not.be.null;",
+              "    pm.variables.set(\"user_id\", userId);",
+              "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": "http://localhost:8000/user/me"
+          }
+        },
+        {
+          "name": "3.4. Вимкнення кабінету (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hospital_id\": {{hospital_id}}, \"doctor_id\": {{staff_id}}, \"room_number\": 1, \"is_active\": false, \"reason\": \"Maintenance\"}"
+            },
+            "url": "http://localhost:8000/admin/room/status"
+          }
+        },
+        {
+          "name": "3.5. Спроба входу в чергу (Negative - Room Inactive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Статус 400 - Кабінет не приймає\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().detail).to.include(\"not currently accepting patients\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hospital_id\": {{hospital_id}}, \"doctor_id\": {{staff_id}}, \"room_number\": 1}"
+            },
+            "url": "http://localhost:8000/user/queue/add"
+          }
+        },
+        {
+          "name": "3.5.1 Ввімкнення кабінету (Admin Fix)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hospital_id\": {{hospital_id}}, \"doctor_id\": {{staff_id}}, \"room_number\": 1, \"is_active\": true}"
+            },
+            "url": "http://localhost:8000/admin/room/status"
+          }
+        },
+        {
+          "name": "3.6. Успішний вхід в чергу",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Додано в чергу\", () => pm.response.to.have.status(200));",
+                  "pm.variables.set(\"queue_id\", pm.response.json().queue_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hospital_id\": {{hospital_id}}, \"doctor_id\": {{staff_id}}, \"room_number\": 1}"
+            },
+            "url": "http://localhost:8000/user/queue/add"
+          }
+        },
+        {
+          "name": "3.7. Повторна спроба (Negative - Duplicate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Статус 400 - Вже в черзі\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().detail).to.include(\"already in queue\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hospital_id\": {{hospital_id}}, \"doctor_id\": {{staff_id}}, \"room_number\": 1}"
+            },
+            "url": "http://localhost:8000/user/queue/add"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Завершення візиту та перевірка БД",
+      "item": [
+        {
+          "name": "4.1. Логін Лікаря",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"staff_token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "username", "value": "dre2e"},
+                {"key": "password", "value": "doctor123"}
+              ]
+            },
+            "url": "http://localhost:8000/token"
+          }
+        },
+        {
+          "name": "4.2. Завершення прийому (Persistence Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Прийом завершено успішно\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().message).to.include(\"completed successfully\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{staff_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"doctor_id\": {{staff_id}},\n    \"room_number\": 1,\n    \"patient_id\": 0,\n    \"user_id\": {{user_id}},\n    \"visit_notes\": \"E2E Test Note: Patient is recovering well\",\n    \"diagnosis\": \"E2E Diagnosis: Healthy\",\n    \"prescription\": \"Rest and Water\"\n}"
+            },
+            "url": "http://localhost:8000/staff/queue/remove_first"
+          }
+        },
+        {
+          "name": "4.3. Перевірка збереження даних в БД (History)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Дані візиту знайдено в історії пацієнта\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const history = pm.response.json().medical_history;",
+                  "    pm.expect(history).to.be.an('array');",
+                  "    const latestVisit = history[history.length - 1];",
+                  "    pm.expect(latestVisit.diagnosis).to.equal(\"E2E Diagnosis: Healthy\");",
+                  "    pm.expect(latestVisit.visit_notes).to.equal(\"E2E Test Note: Patient is recovering well\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{staff_token}}"}],
+            "url": "http://localhost:8000/staff/patients/{{user_id}}/history"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "admin_token", "value": ""},
+    {"key": "user_token", "value": ""},
+    {"key": "staff_token", "value": ""},
+    {"key": "hospital_id", "value": ""},
+    {"key": "staff_id", "value": ""},
+    {"key": "user_id", "value": ""},
+    {"key": "admin_user", "value": ""},
+    {"key": "admin_pass", "value": ""},
+    {"key": "queue_id", "value": ""}
+  ]
+}

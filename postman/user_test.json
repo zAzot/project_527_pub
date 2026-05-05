@@ -1,0 +1,1106 @@
+{
+	"info": {
+		"name": "user_test",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Очищення бази даних",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при очищенні БД\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Тіло відповіді містить повідомлення про успішне очищення\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include(\"All tables cleared successfully\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/test/clear-all-tables",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "test", "clear-all-tables" ]
+				}
+			}
+		},
+		{
+			"name": "2. Реєстрація звичайного користувача",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при успішній реєстрації\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про успішну реєстрацію\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include('User registered successfully');",
+							"});",
+							"",
+							"pm.variables.set(\"user_email\", \"testuser@example.com\");",
+							"pm.variables.set(\"user_username\", \"testuser\");",
+							"pm.variables.set(\"user_password\", \"password123\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "testuser",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "testuser@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/register",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "register" ]
+				}
+			}
+		},
+		{
+			"name": "3. Реєстрація з тим самим username (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при дублікаті username\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про помилку\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Email or username already registered');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "testuser",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "different@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/register",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "register" ]
+				}
+			}
+		},
+		{
+			"name": "4. Реєстрація з тим самим email (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при дублікаті email\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про помилку\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Email or username already registered');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "differentuser",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "testuser@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/register",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "register" ]
+				}
+			}
+		},
+		{
+			"name": "5. Реєстрація з невалідним username (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при невалідному username\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про помилку\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Username must be alphanumeric');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "test@user!",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "valid@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/register",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "register" ]
+				}
+			}
+		},
+		{
+			"name": "6. Реєстрація з невалідним email (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при невалідному email\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про помилку\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Invalid email format');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "validuser",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "invalid-email",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/register",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "register" ]
+				}
+			}
+		},
+		{
+			"name": "7. Реєстрація з коротким паролем (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при короткому паролі\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про помилку\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Password must be at least 6 characters');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "validuser",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "valid@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "12345",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/register",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "register" ]
+				}
+			}
+		},
+		{
+			"name": "8. Логін користувача (отримання токена)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при успішному логіні\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Відповідь містить access_token\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('access_token');",
+							"    pm.expect(jsonData.access_token).to.be.a('string');",
+							"});",
+							"",
+							"pm.test(\"Тип токена - bearer\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.token_type).to.equal('bearer');",
+							"});",
+							"",
+							"// ЗБЕРЕЖЕННЯ ТОКЕНА",
+							"const jsonData = pm.response.json();",
+							"pm.variables.set(\"user_token\", jsonData.access_token);",
+							"",
+							"pm.test(\"Токен збережено в змінних\", function () {",
+							"    pm.expect(pm.variables.get(\"user_token\")).to.not.be.undefined;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "testuser",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/token",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "token" ]
+				}
+			}
+		},
+		{
+			"name": "9. Логін з невірним паролем (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 401 при невірному паролі\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про невірний логін/пароль\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include(\"Incorrect login or password\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "testuser",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "wrongpassword",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/token",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "token" ]
+				}
+			}
+		},
+		{
+			"name": "10. Логін з неіснуючим користувачем (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 401 при неіснуючому користувачі\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про невірний логін/пароль\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include(\"Incorrect login or password\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "nonexistentuser",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "password123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/token",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "token" ]
+				}
+			}
+		},
+		{
+			"name": "11. Отримання профілю поточного користувача",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при отриманні профілю\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Дані профілю відповідають зареєстрованому користувачу\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.username).to.equal('testuser');",
+							"    pm.expect(jsonData.email).to.equal('testuser@example.com');",
+							"    pm.expect(jsonData.role).to.equal('user');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/user/users/me",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "me" ]
+				}
+			}
+		},
+		{
+			"name": "12. Отримання профілю без токена (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 401 без токена\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про помилку валідації\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include(\"Could not validate credentials\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/user/users/me",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "me" ]
+				}
+			}
+		},
+		{
+			"name": "13. Зміна email",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при успішній зміні email\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Отримано новий токен після зміни email\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('access_token');",
+							"    pm.expect(jsonData.token_type).to.equal('bearer');",
+							"});",
+							"",
+							"// ВАЖЛИВО: Зберігаємо новий токен",
+							"const jsonData = pm.response.json();",
+							"pm.variables.set(\"user_token\", jsonData.access_token);",
+							"pm.variables.set(\"user_email\", \"testuser_updated@example.com\");",
+							"",
+							"pm.test(\"Новий токен збережено для подальших запитів\", function () {",
+							"    pm.expect(pm.variables.get(\"user_token\")).to.not.be.undefined;",
+							"    pm.expect(pm.variables.get(\"user_token\")).to.not.equal('');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"new_email\": \"testuser_updated@example.com\",\n    \"password\": \"password123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/user/update-email",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "update-email" ]
+				}
+			}
+		},
+		{
+			"name": "14. Зміна email з невірним паролем (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при невірному паролі\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про невірний пароль\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Incorrect password');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"new_email\": \"another@example.com\",\n    \"password\": \"wrongpassword\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/user/update-email",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "update-email" ]
+				}
+			}
+		},
+		{
+			"name": "15. Зміна пароля",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при успішній зміні пароля\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Отримано новий токен після зміни пароля\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('access_token');",
+							"    pm.expect(jsonData.token_type).to.equal('bearer');",
+							"});",
+							"",
+							"// ВАЖЛИВО: Зберігаємо новий токен",
+							"const jsonData = pm.response.json();",
+							"pm.variables.set(\"user_token\", jsonData.access_token);",
+							"pm.variables.set(\"user_password\", \"newpassword123\");",
+							"",
+							"pm.test(\"Новий токен збережено для подальших запитів\", function () {",
+							"    pm.expect(pm.variables.get(\"user_token\")).to.not.be.undefined;",
+							"    pm.expect(pm.variables.get(\"user_token\")).to.not.equal('');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"old_password\": \"password123\",\n    \"new_password\": \"newpassword123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/user/update-password",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "update-password" ]
+				}
+			}
+		},
+		{
+			"name": "16. Зміна пароля з невірним старим паролем (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 400 при невірному старому паролі\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про невірний старий пароль\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Incorrect old password');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"old_password\": \"wrongpassword\",\n    \"new_password\": \"newpassword123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/user/update-password",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "update-password" ]
+				}
+			}
+		},
+		{
+			"name": "17. Перевірка профілю після змін",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при отриманні профілю\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Email оновлено\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.email).to.equal('testuser_updated@example.com');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/user/users/me",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "me" ]
+				}
+			}
+		},
+		{
+			"name": "18. Спроба додавання в чергу (помилка - немає лікарні)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 404 при відсутності лікарні\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про відсутність бази даних\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.detail).to.include('Hospital queue database not found');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"hospital_id\": 999,\n    \"doctor_id\": 1,\n    \"room_number\": 1\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/user/queue/add",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "queue", "add" ]
+				}
+			}
+		},
+		{
+			"name": "19. Вихід з системи",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при виході\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про успішний вихід\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include('Successfully logged out');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/logout",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "logout" ]
+				}
+			}
+		},
+		{
+			"name": "20. Healthcheck (публічний ендпоінт)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 200 при healthcheck\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Статус healthy\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.equal('healthy');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/healthcheck",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "healthcheck" ]
+				}
+			}
+		},
+		{
+			"name": "21. Видалення акаунту (з правильним токеном)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ПЕРЕВІРКА: чи є токен перед запитом",
+							"pm.test(\"Токен існує перед видаленням\", function () {",
+							"    const token = pm.variables.get(\"user_token\");",
+							"    pm.expect(token).to.not.be.undefined;",
+							"    pm.expect(token).to.not.equal('');",
+							"});",
+							"",
+							"pm.test(\"Статус 200 при видаленні акаунту\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Повідомлення про успішне видалення\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include('Account deleted successfully');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{user_token}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"password\": \"{{user_password}}\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/user/delete-account",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "user", "delete-account" ]
+				}
+			}
+		},
+		{
+			"name": "22. Спроба логіну після видалення (очікувана помилка)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Статус 401 при логіні видаленого користувача\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "{{user_username}}",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/token",
+					"protocol": "http",
+					"host": [ "localhost" ],
+					"port": "8000",
+					"path": [ "token" ]
+				}
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "user_token",
+			"value": ""
+		},
+		{
+			"key": "user_email",
+			"value": ""
+		},
+		{
+			"key": "user_username",
+			"value": "testuser"
+		},
+		{
+			"key": "user_password",
+			"value": ""
+		}
+	]
+}

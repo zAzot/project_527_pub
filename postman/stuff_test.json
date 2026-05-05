@@ -1,0 +1,610 @@
+{
+  "info": {
+    "_postman_id": "staff-test-scenario-001",
+    "name": "staff_test",
+    "description": "Перевірка життєвого циклу працівника: авторизація, доступ до /staff/me, перевірка обмежень ролей (Role-Based Access Control) та тестування повного блокування доступу після 'звільнення' (встановлення fired_at).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. [Setup] Clear DB",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Статус 200 OK\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/test/clear-all-tables",
+          "host": [ "{{base_url}}" ],
+          "path": [ "test", "clear-all-tables" ]
+        }
+      }
+    },
+    {
+      "name": "02. [Setup] Register Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Адміна створено (200)\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "hradmin",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "hr@hospital.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "adminpass123",
+              "type": "text"
+            },
+            {
+              "key": "admin_code",
+              "value": "111",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/register/admin",
+          "host": [ "{{base_url}}" ],
+          "path": [ "register", "admin" ]
+        }
+      }
+    },
+    {
+      "name": "03. [Setup] Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Адмін-токен отримано\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"admin_token\", jsonData.access_token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "hr@hospital.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "adminpass123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/token",
+          "host": [ "{{base_url}}" ],
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "04. [Setup] Add Hospital",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Лікарню створено\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"hospital_id\", jsonData.hospital_id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"City Clinic\",\n    \"address\": \"Main St. 1\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/hospitals/add",
+          "host": [ "{{base_url}}" ],
+          "path": [ "admin", "hospitals", "add" ]
+        }
+      }
+    },
+    {
+      "name": "05. [Setup] Add Staff Member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Працівника створено (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"staff_id\", jsonData.staff_id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"hospital_id\": {{hospital_id}},\n    \"username\": \"drsmith\",\n    \"email\": \"smith@clinic.com\",\n    \"password\": \"smithpass123\",\n    \"position\": \"Surgeon\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/staff/add",
+          "host": [ "{{base_url}}" ],
+          "path": [ "admin", "staff", "add" ]
+        }
+      }
+    },
+    {
+      "name": "06. [Positive] Staff Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Працівник успішно залогінився (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ідеал: Токен працівника збережено\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"staff_token\", jsonData.access_token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "drsmith",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "smithpass123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/token",
+          "host": [ "{{base_url}}" ],
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "07. [Auth] Staff Home Redirect",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Редирект працює коректно, Кінцевий URL це /staff/home\", function () { pm.expect(pm.request.url.toString()).to.include(\"/staff/home\"); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/home",
+          "host": [ "{{base_url}}" ],
+          "path": [ "home" ]
+        }
+      }
+    },
+    {
+      "name": "08. [Positive] GET /staff/me (Staff Profile)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Отримано профіль (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ідеал: Роль працівника підтверджено ('staff')\", function () { pm.expect(pm.response.json().role).to.eql(\"staff\"); });",
+              "pm.test(\"Ідеал: Посада 'Surgeon'\", function () { pm.expect(pm.response.json().position).to.eql(\"Surgeon\"); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/staff/me",
+          "host": [ "{{base_url}}" ],
+          "path": [ "staff", "me" ]
+        }
+      }
+    },
+    {
+      "name": "09. [Negative] Role Security: Staff tries Admin endpoint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал (Помилка): Доступ заборонено (401)\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ідеал (Помилка): 'Admin access required'\", function () { pm.expect(pm.response.json().detail).to.eql(\"Admin access required\"); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/hospitals/list",
+          "host": [ "{{base_url}}" ],
+          "path": [ "admin", "hospitals", "list" ]
+        }
+      }
+    },
+    {
+      "name": "10. [Positive] Staff Updates Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Пароль оновлено (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ідеал: Новий токен збережено\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"staff_token\", jsonData.access_token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"old_password\": \"smithpass123\",\n    \"new_password\": \"newsecurepass\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/user/update-password",
+          "host": [ "{{base_url}}" ],
+          "path": [ "user", "update-password" ]
+        }
+      }
+    },
+    {
+      "name": "11. [Positive] Staff Queues Report",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Завдання на звіт створено (200)\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ідеал: Збереження task_id\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"task_id\", jsonData.task_id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"report_type\": \"daily_operations\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/user/queue/generate-report",
+          "host": [ "{{base_url}}" ],
+          "path": [ "user", "queue", "generate-report" ]
+        }
+      }
+    },
+    {
+      "name": "12. [Positive] Staff Checks Report Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Статус завдання отримано (200)\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/user/queue/report-status/{{task_id}}",
+          "host": [ "{{base_url}}" ],
+          "path": [ "user", "queue", "report-status", "{{task_id}}" ]
+        }
+      }
+    },
+    {
+      "name": "13. [Logic Check] Admin Fires Staff",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Працівника звільнено (200)\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"fired_at\": \"2026-03-13T15:00:00Z\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/staff/{{staff_id}}",
+          "host": [ "{{base_url}}" ],
+          "path": [ "admin", "staff", "{{staff_id}}" ]
+        }
+      }
+    },
+    {
+      "name": "14. [Negative] Fired Staff Accesses Profile (Blocked)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал (Помилка): Доступ заблоковано існуючому токену (403)\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ідеал (Помилка): 'Account is deactivated'\", function () { pm.expect(pm.response.json().detail).to.eql(\"Account is deactivated\"); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staff_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/staff/me",
+          "host": [ "{{base_url}}" ],
+          "path": [ "staff", "me" ]
+        }
+      }
+    },
+    {
+      "name": "15. [Negative] Fired Staff Tries New Login (Blocked)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал (Помилка): Вхід заблоковано (403)\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ідеал (Помилка): 'Account is deactivated'\", function () { pm.expect(pm.response.json().detail).to.eql(\"Account is deactivated\"); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "drsmith",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "newsecurepass",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/token",
+          "host": [ "{{base_url}}" ],
+          "path": [ "token" ]
+        }
+      }
+    },
+    {
+      "name": "16. [Cleanup] Admin Removes Staff Completely",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ідеал: Акаунт працівника остаточно видалено (200)\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"staff_id\": {{staff_id}}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/staff/remove",
+          "host": [ "{{base_url}}" ],
+          "path": [ "admin", "staff", "remove" ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staff_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hospital_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staff_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
